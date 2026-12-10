@@ -49,7 +49,7 @@ export function createApp(db, auth, { trustProxy = false } = {}) {
     if (error instanceof HttpError) return res.status(error.status).json({ error: error.message });
     if (error.type === 'entity.parse.failed') return res.status(400).json({ error: 'The request contains invalid JSON.' });
     if (error.type === 'entity.too.large') return res.status(413).json({ error: 'The request body is too large.' });
-    console.error(error);
+    console.error('Booking API request failed: ' + error.message);
     return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   });
   return app;

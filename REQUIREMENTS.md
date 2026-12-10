@@ -33,4 +33,6 @@
 - [x] Include screenshots and a test report.
 - [x] Create the private GitHub repository and push the test and API milestones.
 - [ ] Include a complete shareable AI chat export in `prompts/`.
-- [ ] Publish the Netlify site and verify it with hosted PostgreSQL.
+- [x] Publish the [Netlify production site](https://afterhours-event-booking.netlify.app) and verify the hosted PostgreSQL connection.
+- [x] Verify live member registration, sign-in, search, ticket booking, sold-out protection, cancellation and seat restoration.
+- [x] Verify live admin sign-in, event creation, edits, adding seats and removal from the member catalogue.

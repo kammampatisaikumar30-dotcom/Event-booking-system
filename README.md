@@ -6,6 +6,8 @@ The React and Tailwind SPA uses an Express REST API. Local development uses Post
 
 [Requirements checklist](REQUIREMENTS.md) · [Test report](docs/TEST-REPORT.md) · [GitHub repository](https://github.com/vivek221510/event-booking-system)
 
+[Live Netlify deployment](https://afterhours-event-booking.netlify.app) · Netlify team sign-in required
+
 ## Run locally
 
 Use Node.js 22.12 or newer and npm. Run these commands from the repository root in PowerShell.
@@ -78,7 +80,7 @@ The browser suite starts and seeds its own API and database. Set `PLAYWRIGHT_CHA
 
 Import the GitHub repository into Netlify. The configuration builds to `dist` and routes `/api/*` to the Express function. Add a site environment variable `JWT_SECRET` with a fresh secret of at least 32 bytes and make it available to Functions. For Netlify Database, the platform applies the SQL migration in `netlify/database/migrations`. For an existing PostgreSQL server, provide `DATABASE_URL` to Functions and the API will initialize the schema. If you want demonstration events, set `SEED_DEMO_EVENTS=true` before the first deploy.
 
-To create a production administrator, connect locally to the production PostgreSQL database using your private `DATABASE_URL`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the local environment and run `npm.cmd run seed -- --admin-only`. Keep deployment and admin secrets in environment variables or `.env`, which Git ignores.
+To create a production administrator using a writable PostgreSQL connection, set your private `DATABASE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the local environment and run `npm.cmd run seed -- --admin-only`. If Netlify provides a read-only connection for your account, supply `BOOTSTRAP_ADMIN_EMAIL` and the secret `BOOTSTRAP_ADMIN_PASSWORD` for one production deploy. Trigger `/api/health` to create the administrator, then publish again without the bootstrap variables. Keep deployment and admin secrets in a secret manager or an ignored local environment file.
 
 After deployment, confirm `/api/health` returns `{"status":"ok"}` and exercise the member and admin workflows with test data.
 

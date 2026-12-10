@@ -1,4 +1,4 @@
-import { createAuth } from './auth.js';
+import { createAuth, ensureAdministrator } from './auth.js';
 import { openDatabase } from './database.js';
 import { seedEvents } from './demo.js';
 
@@ -8,15 +8,8 @@ if (Boolean(email) !== Boolean(password)) throw new Error('Set both ADMIN_EMAIL 
 const db = await openDatabase();
 try {
   if (email) {
-    try {
-      await auth.createUser(db, { name, email, password }, 'admin');
-      console.log('Administrator created.');
-    } catch (error) {
-      if (error.status !== 409) throw error;
-      const user = await auth.login(db, { email, password });
-      if (user.role !== 'admin') throw new Error('The configured email belongs to a member. Choose a different administrator email.');
-      console.log('Administrator already exists.');
-    }
+    const created = await ensureAdministrator(db, auth, { name, email, password });
+    console.log(created ? 'Administrator created.' : 'Administrator already exists.');
   }
   if (!process.argv.includes('--admin-only')) {
     await seedEvents(db);

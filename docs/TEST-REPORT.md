@@ -1,6 +1,6 @@
 # Test report
 
-Verified on December 10, 2026 using Node.js 26.13.0 and Chromium on Windows.
+Local verification began on December 10, 2026. The backend suite was rerun on December 11, 2026 using Node.js 26.13.0 on Windows. Browser checks used Chromium.
 
 | Command | Result |
 | --- | --- |
@@ -18,8 +18,17 @@ The browser tests exercise real HTTP requests against a seeded disk-backed datab
 
 | Scope | Lines | Branches | Functions |
 | --- | ---: | ---: | ---: |
-| All instrumented files | 86.50% | 87.43% | 88.89% |
+| All instrumented files | 84.26% | 87.43% | 87.80% |
 | Booking service | 100% | 100% | 100% |
 | Event service | 93.98% | 89.47% | 96.97% |
 
-These results cover the local database and browser integration. Hosted PostgreSQL and the production URL require a separate deployment smoke test.
+## Production verification
+
+Verified on December 11, 2026 against the [Netlify production site](https://afterhours-event-booking.netlify.app) and its hosted Netlify Database instance running PostgreSQL 18.7. The production migration created the users, events and bookings tables. An authenticated request to `/api/health` returned HTTP 200.
+
+| Role | Live browser checks | Result |
+| --- | --- | --- |
+| Member | Register, sign in, search by name and filter by venue and price, book the final seats, see that booking is disabled for a sold-out event, cancel, see the cancelled booking, and verify the seats return | Passed |
+| Admin | Sign in, create an event, edit its name, add seats, verify inventory after the member cancels, and delete the test event from the catalogue | Passed |
+
+The site requires Netlify team sign-in. The member and admin flows also require the app's own sign-in. Verification used a dedicated event, which was removed from the live catalogue at the end of the checks.

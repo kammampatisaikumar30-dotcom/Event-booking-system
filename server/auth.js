@@ -79,3 +79,17 @@ export function createAuth(secret) {
 export function adminOnly(req, _res, next) {
   next(req.user.role === 'admin' ? undefined : new HttpError(403, 'Administrator access is required.'));
 }
+
+export async function ensureAdministrator(db, auth, identity) {
+  try {
+    await auth.createUser(db, identity, 'admin');
+    return true;
+  } catch (error) {
+    if (error.status !== 409) throw error;
+    const account = await auth.login(db, identity);
+    if (account.role !== 'admin') {
+      throw new Error('The configured email belongs to a member. Choose a different administrator email.');
+    }
+    return false;
+  }
+}
