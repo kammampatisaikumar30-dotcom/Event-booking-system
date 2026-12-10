@@ -4,7 +4,7 @@ Afterhours is Saikumar's implementation of the Incubyte Event Ticket Booking Sys
 
 The React and Tailwind SPA uses an Express REST API. Local development uses PostgreSQL via PGlite with durable files in `.data/postgres`. Set `DATABASE_URL` to use a PostgreSQL server. Netlify Functions can use either a supplied connection string or Netlify Database.
 
-[Requirements checklist](REQUIREMENTS.md) · [Test report](docs/TEST-REPORT.md) · [GitHub repository](https://github.com/vivek221510/event-booking-system)
+[Requirements checklist](REQUIREMENTS.md) · [Test report](docs/TEST-REPORT.md) · [GitHub repository](https://github.com/kammampatisaikumar30-dotcom/Event-booking-system)
 
 [Public Netlify deployment](https://afterhours-event-booking.netlify.app) · App sign-in required for member and admin features
 
