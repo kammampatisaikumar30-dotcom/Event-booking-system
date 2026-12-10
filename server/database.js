@@ -1,8 +1,9 @@
 import pg from 'pg';
-import { schema } from './schema.js';
+import { databaseSchema } from './schema.js';
 
 export async function openDatabase({
   url = process.env.DATABASE_URL,
+  migrate = true,
   localPath = process.env.LOCAL_DATABASE_PATH || '.data/postgres',
 } = {}) {
   if (url) {
@@ -28,9 +29,9 @@ export async function openDatabase({
       }
     }
     try {
-      await transaction(async client => {
+      if (migrate) await transaction(async client => {
         await client.query('SELECT pg_advisory_xact_lock(8626145)');
-        await client.query(schema);
+        await client.query(await databaseSchema());
       });
     } catch (error) {
       await pool.end();
@@ -45,7 +46,7 @@ export async function openDatabase({
   const { PGlite } = await import('@electric-sql/pglite');
   const local = new PGlite(localPath);
   try {
-    await local.exec(schema);
+    await local.exec(await databaseSchema());
   } catch (error) {
     await local.close();
     throw error;
