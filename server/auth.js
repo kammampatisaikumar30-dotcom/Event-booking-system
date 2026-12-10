@@ -1,0 +1,81 @@
+import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+import jwt from 'jsonwebtoken';
+import { emailAddress, HttpError, object, string } from './validation.js';
+
+const derive = promisify(scrypt);
+const session = { issuer: 'event-booking-system', audience: 'event-booking-web' };
+const dummySalt = Buffer.alloc(16).toString('hex');
+const dummyKey = Buffer.alloc(64).toString('hex');
+
+function password(value, minimum) {
+  if (typeof value !== 'string' || value.length < minimum || value.length > 128) {
+    throw new HttpError(400, 'Password must contain ' + minimum + ' to 128 characters.');
+  }
+  return value;
+}
+
+function publicUser({ id, name, email, role }) {
+  return { id, name, email, role };
+}
+
+export function createAuth(secret) {
+  if (typeof secret !== 'string' || Buffer.byteLength(secret) < 32) {
+    throw new Error('JWT_SECRET must contain at least 32 bytes.');
+  }
+
+  function issue(user) {
+    return jwt.sign({ role: user.role }, secret, {
+      ...session, subject: user.id, algorithm: 'HS256', expiresIn: '8h',
+    });
+  }
+
+  async function createUser(db, input, role = 'member') {
+    const values = object(input);
+    const name = string(values.name, 'Name', 100);
+    const email = emailAddress(values.email);
+    const salt = randomBytes(16).toString('hex');
+    const key = await derive(password(values.password, 8), salt, 64);
+    try {
+      const { rows } = await db.query(
+        'INSERT INTO users (id, name, email, password_hash, role) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+        [randomUUID(), name, email, salt + ':' + key.toString('hex'), role],
+      );
+      return publicUser(rows[0]);
+    } catch (error) {
+      if (error.code === '23505') throw new HttpError(409, 'That email address is already registered.');
+      throw error;
+    }
+  }
+
+  async function login(db, input) {
+    const values = object(input);
+    const email = emailAddress(values.email);
+    const supplied = password(values.password, 1);
+    const { rows: [account] } = await db.query('SELECT * FROM users WHERE email = $1', [email]);
+    const [salt, stored] = (account?.password_hash || dummySalt + ':' + dummyKey).split(':');
+    const key = await derive(supplied, salt, 64);
+    if (!timingSafeEqual(key, Buffer.from(stored, 'hex')) || !account) {
+      throw new HttpError(401, 'Email or password is incorrect.');
+    }
+    return publicUser(account);
+  }
+
+  function authenticate(req, _res, next) {
+    const match = /^Bearer (\S+)$/i.exec(req.get('Authorization') || '');
+    if (!match) return next(new HttpError(401, 'Sign in to continue.'));
+    try {
+      const verified = jwt.verify(match[1], secret, { ...session, algorithms: ['HS256'] });
+      req.user = { id: verified.sub, role: verified.role };
+    } catch {
+      return next(new HttpError(401, 'Your session is invalid or expired. Sign in again.'));
+    }
+    next();
+  }
+
+  return { issue, createUser, login, authenticate };
+}
+
+export function adminOnly(req, _res, next) {
+  next(req.user.role === 'admin' ? undefined : new HttpError(403, 'Administrator access is required.'));
+}
