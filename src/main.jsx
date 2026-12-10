@@ -1,13 +1,13 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowRight, LogOut, Ticket } from 'lucide-react';
+import { ArrowRight, LogOut } from 'lucide-react';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/inter';
 import { api, readSession, saveSession } from './api';
 import { Admin } from './admin';
 import { Bookings } from './bookings';
 import { Events } from './events';
-import { Hero, Notice, useMutation } from './ui';
+import { Brand, Hero, Notice, useMutation } from './ui';
 import './style.css';
 
 function currentRoute() {
@@ -18,7 +18,7 @@ function Header({ session, route, onSignOut }) {
   const admin = session?.user.role === 'admin';
   return <header className="site-header">
     <div className="shell header-layout">
-      <a href="#events" className="brand"><span className="brand-icon"><Ticket size={21} /></span> afterhours<span className="brand-period">.</span></a>
+      <Brand />
       {session && <nav aria-label="Main navigation">
         <a href="#events" aria-current={route === 'events' || route === 'upcoming' ? 'page' : undefined}>Explore</a>
         <a href="#bookings" aria-current={route === 'bookings' ? 'page' : undefined}>My bookings</a>
@@ -43,7 +43,9 @@ function AuthForm({ register, onSuccess }) {
     onSuccess,
   );
   return <section className="auth-section">
-    <div className="auth-image" aria-hidden="true"></div>
+    <div className="auth-image" aria-hidden="true">
+      <img src="/brand/afterhours-mark.svg" alt="" width="64" height="64" />
+    </div>
     <div className="auth-panel">
       <h1>{register ? 'Create an account' : 'Sign in'}</h1>
       <p className="muted">{register ? 'Find upcoming events and book your tickets.' : 'Explore events and access your bookings.'}</p>
@@ -114,7 +116,7 @@ function App() {
   return <>
     <Header session={session} route={activeRoute} onSignOut={() => updateSession(null)} />
     <main className="shell">{expired && <Notice>Your session expired. Sign in to continue.</Notice>}{page}</main>
-    <footer className="site-footer"><div className="shell"><span>Afterhours</span><span>Built by Saikumar</span></div></footer>
+    <footer className="site-footer"><div className="shell"><Brand /><span>Built by Saikumar</span></div></footer>
   </>;
 }
 

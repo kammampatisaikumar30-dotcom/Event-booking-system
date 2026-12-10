@@ -20,7 +20,7 @@ export default defineConfig({
       timeout: 30000,
     },
     {
-      command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4179 --strictPort',
+      command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4179 --strictPort --bypass-lock',
       url: 'http://127.0.0.1:4179',
       env: { PORT: '4191' },
     },

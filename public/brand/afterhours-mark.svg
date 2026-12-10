@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Afterhours ticket mark">
+  <rect width="64" height="64" rx="15" fill="#d4f867"/>
+  <path fill="#151a0d" d="M16 21h31a5 5 0 0 1 5 5v2a5 5 0 0 0 0 10v2a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5v-2a5 5 0 0 0 0-10v-2a5 5 0 0 1 5-5Z"/>
+  <path fill="none" stroke="#d4f867" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m21 39 7-13 7 13m-11-5h8"/>
+  <path fill="#d4f867" d="M43 26c.6 3.2 1.8 4.4 5 5-3.2.6-4.4 1.8-5 5-.6-3.2-1.8-4.4-5-5 3.2-.6 4.4-1.8 5-5Z"/>
+</svg>

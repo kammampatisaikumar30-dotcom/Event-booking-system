@@ -1,4 +1,4 @@
-# Afterhours · Event Booking System
+# <img src="public/brand/afterhours-mark.svg" alt="" width="34" height="34" /> Afterhours · Event Booking System
 
 Afterhours is Saikumar's implementation of the Incubyte Event Ticket Booking System assessment. Members can search upcoming events, reserve available tickets and cancel their own bookings before an event starts. Administrators can create events, edit their details, add seats and remove them from the catalogue.
 
@@ -7,6 +7,20 @@ The React and Tailwind SPA uses an Express REST API. Local development uses Post
 [Requirements checklist](REQUIREMENTS.md) · [Test report](docs/TEST-REPORT.md) · [GitHub repository](https://github.com/vivek221510/event-booking-system)
 
 [Public Netlify deployment](https://afterhours-event-booking.netlify.app) · App sign-in required for member and admin features
+
+## How a booking works
+
+1. **Find a ticket.** Sign in, search by event name and narrow the list by venue, category, date or price. The event card shows the start time and remaining seats before you open the booking form.
+2. **Confirm the quantity.** If an event has three seats at ₹750 each, booking two records a ₹1,500 total and leaves one seat. The server checks that the event is still open, then saves the booking and the availability change together. If two people ask for the last seat, one succeeds and the other gets an availability message.
+3. **Check or cancel the booking.** My bookings shows the original total even if an administrator changes the event price. The owner can cancel before the start time. Cancellation changes the booking status and returns the seats once.
+
+Administrators can create events, edit details and add seats. Each event code is unique so a duplicate entry cannot overwrite an existing event. Removing an event takes it out of the catalogue and preserves its booking history.
+
+## Design choices
+
+The cards group the date, location, price and availability in the order a buyer needs them. Lime highlights the primary action, and a shared set of components keeps the controls familiar across member and admin pages. The single-column mobile layout leaves room for event names and venues to wrap. The Afterhours mark combines a ticket, an A and a spark, and appears in the app and browser tab.
+
+The screen shows availability and guides the user through each action. The server checks permissions and seat counts when a request arrives, and PostgreSQL stores the result. Start with [the shared interface](src/ui.jsx), [the event rules](server/events.js), or [the booking and cancellation rules](server/bookings.js).
 
 ## Run locally
 

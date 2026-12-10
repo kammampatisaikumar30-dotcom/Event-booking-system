@@ -3,6 +3,13 @@ import { ArrowRight, CalendarDays, CircleAlert, MapPin, Ticket, X } from 'lucide
 
 export const categories = ['Concert', 'Conference', 'Sports', 'Theatre'];
 
+export function Brand() {
+  return <a href="#events" className="brand" aria-label="Afterhours home">
+    <img className="brand-icon" src="/brand/afterhours-mark.svg" alt="" width="36" height="36" />
+    <span>afterhours<span className="brand-period">.</span></span>
+  </a>;
+}
+
 export function money(cents) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency', currency: 'INR', minimumFractionDigits: cents % 100 ? 2 : 0,
