@@ -6,7 +6,7 @@ The React and Tailwind SPA uses an Express REST API. Local development uses Post
 
 [Requirements checklist](REQUIREMENTS.md) · [Test report](docs/TEST-REPORT.md) · [GitHub repository](https://github.com/vivek221510/event-booking-system)
 
-[Live Netlify deployment](https://afterhours-event-booking.netlify.app) · Netlify team sign-in required
+[Public Netlify deployment](https://afterhours-event-booking.netlify.app) · App sign-in required for member and admin features
 
 ## Run locally
 

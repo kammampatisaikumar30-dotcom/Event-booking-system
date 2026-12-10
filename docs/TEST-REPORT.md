@@ -31,4 +31,6 @@ Verified on December 11, 2026 against the [Netlify production site](https://afte
 | Member | Register, sign in, search by name and filter by venue and price, book the final seats, see that booking is disabled for a sold-out event, cancel, see the cancelled booking, and verify the seats return | Passed |
 | Admin | Sign in, create an event, edit its name, add seats, verify inventory after the member cancels, and delete the test event from the catalogue | Passed |
 
-The site requires Netlify team sign-in. The member and admin flows also require the app's own sign-in. Verification used a dedicated event, which was removed from the live catalogue at the end of the checks.
+Verification used a dedicated event, which was removed from the live catalogue at the end of the checks.
+
+After production visibility was set to public, the homepage loaded without a Netlify account in a new Edge InPrivate window. Both the bookings and admin routes showed the app's sign-in form. Anonymous requests returned HTTP 200 for the homepage and health endpoint, and HTTP 401 for the member bookings and admin events endpoints. Netlify deploy previews remain private.
