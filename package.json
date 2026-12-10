@@ -1,0 +1,16 @@
+{
+  "name": "event-booking-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "author": "Saikumar",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "vite",
+    "api": "node --env-file-if-exists=.env server/index.js",
+    "build": "vite build",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "seed": "node --env-file-if-exists=.env server/seed.js"
+  }
+}
