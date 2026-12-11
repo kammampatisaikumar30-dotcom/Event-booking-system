@@ -46,6 +46,9 @@ export async function createEvent(db, input) {
 }
 
 export async function updateEvent(db, id, input) {
+  if (Object.prototype.hasOwnProperty.call(object(input), 'seats')) {
+    throw new HttpError(400, 'The seats field cannot be changed with PUT. Use add-seats to change available seats.');
+  }
   const entries = eventFields(input, true);
   const assignments = entries.map(([column], index) => column + ' = $' + (index + 2));
   try {

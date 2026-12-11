@@ -33,6 +33,11 @@ function draft(code, changes = {}) {
   };
 }
 
+function editDraft(code, changes = {}) {
+  const { seats, ...body } = draft(code, changes);
+  return body;
+}
+
 function add(event, token = admin) {
   return request('/events', { method: 'POST', token, body: event });
 }
@@ -99,8 +104,11 @@ test('PUT rejects seats and leaves availability unchanged', async () => {
   assert.equal(rejected.status, 400);
   assert.match(rejected.body.error, /add-seats/i);
   assert.equal(await seats(event.id), 1);
-  const unchanged = await request('/events/' + event.id, { token: member });
-  assert.equal(unchanged.body.find(item => item.id === event.id)?.name, 'Moonlight Jazz');
+  const { rows: [unchanged] } = await database.query(
+    'SELECT name, seats FROM events WHERE id = $1', [event.id],
+  );
+  assert.equal(unchanged.name, 'Moonlight Jazz');
+  assert.equal(unchanged.seats, 1);
 
   assert.equal((await cancel(booking.body.id)).status, 200);
   assert.equal(await seats(event.id), 3);
@@ -124,8 +132,8 @@ test('admins create, update, increase availability and remove events; codes are 
   assert.equal(beta.status, 201);
   const path = '/events/' + beta.body.id;
   assert.equal((await add(draft('alpha'))).status, 409);
-  assert.equal((await request(path, { method: 'PUT', token: admin, body: draft('ALPHA') })).status, 409);
-  const change = await request(path, { method: 'PUT', token: admin, body: draft('BETA', { name: 'Updated' }) });
+  assert.equal((await request(path, { method: 'PUT', token: admin, body: editDraft('ALPHA') })).status, 409);
+  const change = await request(path, { method: 'PUT', token: admin, body: editDraft('BETA', { name: 'Updated' }) });
   assert.equal(change.body.name, 'Updated');
   assert.equal((await request(path + '/add-seats', { method: 'POST', token: admin, body: { seats: 50 } })).body.seats, 53);
   assert.equal((await request(path + '/add-seats', { method: 'POST', token: admin, body: { seats: 0 } })).status, 400);

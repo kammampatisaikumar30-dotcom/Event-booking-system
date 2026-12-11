@@ -14,7 +14,7 @@ function localTime(value) {
 const initialValues = event => ({
   code: event?.code || '', name: event?.name || '', venue: event?.venue || '',
   category: event?.category || '', startsAt: localTime(event?.startsAt),
-  price: event ? String(event.priceCents / 100) : '', seats: event ? String(event.seats) : '',
+  price: event ? String(event.priceCents / 100) : '', seats: '',
 });
 
 function EventForm({ event, onClose, token, onSuccess }) {
@@ -27,7 +27,6 @@ function EventForm({ event, onClose, token, onSuccess }) {
     }
     if (!event || options.startsAt !== initial.startsAt) body.startsAt = new Date(options.startsAt).toISOString();
     if (!event || options.price !== initial.price) body.priceCents = Math.round(Number(options.price) * 100);
-    if (!event || options.seats !== initial.seats) body.seats = Number(options.seats);
     if (event && !Object.keys(body).length) return Promise.resolve(event);
     return api(event ? '/events/' + event.id : '/events', { token, method: event ? 'PUT' : 'POST', body });
   }, onSuccess);
@@ -44,7 +43,7 @@ function EventForm({ event, onClose, token, onSuccess }) {
       <label>Start date and time (local)<input name="startsAt" type="datetime-local" defaultValue={initial.startsAt} required /></label>
       <div className="field-pair">
         <label>Ticket price (₹)<input type="number" name="price" min="0" max="1000000" step="0.01" defaultValue={initial.price} required /></label>
-        <label>Available seats<input name="seats" type="number" min="0" max="1000000" step="1" defaultValue={initial.seats} required /></label>
+        {!event && <label>Available seats<input name="seats" type="number" min="0" max="1000000" step="1" defaultValue={initial.seats} required /></label>}
       </div>
       <Notice error={error} />
       <button className="button primary" type="submit" disabled={busy}>{busy ? 'Saving…' : event ? 'Save changes' : 'Create event'}</button>

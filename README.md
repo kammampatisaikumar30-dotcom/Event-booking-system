@@ -53,7 +53,7 @@ Send `Authorization: Bearer <token>` for member and admin routes. Registration a
 | GET | `/api/events/search` | Signed in | Optional `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` |
 | GET | `/api/events/manage` | Admin | Active events including past events |
 | POST | `/api/events` | Admin | Full event payload |
-| PUT | `/api/events/:id` | Admin | Changed fields or full event payload |
+| PUT | `/api/events/:id` | Admin | Changed event fields except `seats`; changing `seats` returns 400 and must use add-seats |
 | DELETE | `/api/events/:id` | Admin | Removes event from the catalogue |
 | POST | `/api/events/:id/book` | Signed in | `{ "tickets": 2 }` |
 | POST | `/api/events/:id/add-seats` | Admin | `{ "seats": 50 }` |
