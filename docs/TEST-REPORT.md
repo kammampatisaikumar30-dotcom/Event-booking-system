@@ -1,16 +1,18 @@
 # Test report
 
-Local verification began on December 10, 2026. The backend suite was rerun on December 11, 2026 using Node.js 26.13.0 on Windows. Browser checks used Chromium.
+Local verification began on December 10, 2026. Verification was rerun on December 11, 2026 using Node.js 24.16.0 on Windows. Browser checks used Chromium.
 
 | Command | Result |
 | --- | --- |
-| `npm run test:coverage` | 9 passed, 0 failed |
+| `npm.cmd run typecheck` | Passed |
+| `npm.cmd test` | 11 passed, 0 failed |
+| `npm.cmd run test:coverage` | 11 passed, 0 failed |
 | `npm run test:ui` | 2 passed, 0 failed |
 | `npm run build` | Passed |
 
 ## Automated acceptance checks
 
-The HTTP tests cover registration, login, role enforcement, authenticated routes, event CRUD, code uniqueness, date and price filtering, ticket validation, started events, concurrent purchases, historical pricing, booking ownership, cancellation timing and concurrent duplicate cancellation. A separate test closes and reopens a disk-backed database and verifies that the user, booking and seat counts persist.
+The HTTP tests cover registration, login, role enforcement, authenticated routes, event CRUD, code uniqueness, seat replacement protection, date and price filtering, ticket validation, started events, concurrent purchases, historical pricing, booking ownership, cancellation timing and concurrent duplicate cancellation. A separate test closes and reopens a disk-backed database and verifies that the user, booking and seat counts persist.
 
 The browser tests exercise real HTTP requests against a seeded disk-backed database. The member flow registers, filters, books every remaining seat, verifies the sold-out state, cancels, signs back in and verifies restored inventory on mobile. The admin flow creates an event, edits it, adds seats and removes the event.
 
@@ -18,9 +20,9 @@ The browser tests exercise real HTTP requests against a seeded disk-backed datab
 
 | Scope | Lines | Branches | Functions |
 | --- | ---: | ---: | ---: |
-| All instrumented files | 84.26% | 87.43% | 87.80% |
-| Booking service | 100% | 100% | 100% |
-| Event service | 93.98% | 89.47% | 96.97% |
+| All instrumented files | 83.73% | 83.58% | 86.32% |
+| Booking service | 100% | 74.07% | 100% |
+| Event service | 95.06% | 89.33% | 96.97% |
 
 ## Production verification
 

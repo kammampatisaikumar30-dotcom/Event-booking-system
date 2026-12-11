@@ -2,7 +2,7 @@
 
 Afterhours is Saikumar's implementation of the Incubyte Event Ticket Booking System assessment. Members can search upcoming events, reserve available tickets and cancel their own bookings before an event starts. Administrators can create events, edit their details, add seats and remove them from the catalogue.
 
-The React and Tailwind SPA uses an Express REST API. Local development uses PostgreSQL via PGlite with durable files in `.data/postgres`. Set `DATABASE_URL` to use a PostgreSQL server. Netlify Functions can use either a supplied connection string or Netlify Database.
+The React and Tailwind SPA uses an Express REST API written in strict TypeScript. Local development uses PostgreSQL via PGlite with durable files in `.data/postgres`. Set `DATABASE_URL` to use a PostgreSQL server. Netlify Functions can use either a supplied connection string or Netlify Database.
 
 [Requirements checklist](REQUIREMENTS.md) · [Test report](docs/TEST-REPORT.md) · [GitHub repository](https://github.com/kammampatisaikumar30-dotcom/Event-booking-system)
 
@@ -20,7 +20,7 @@ Administrators can create events, edit details and add seats. Each event code is
 
 The cards group the date, location, price and availability in the order a buyer needs them. Lime highlights the primary action, and a shared set of components keeps the controls familiar across member and admin pages. The single-column mobile layout leaves room for event names and venues to wrap. The Afterhours mark combines a ticket, an A and a spark, and appears in the app and browser tab.
 
-The screen shows availability and guides the user through each action. The server checks permissions and seat counts when a request arrives, and PostgreSQL stores the result. Start with [the shared interface](src/ui.jsx), [the event rules](server/events.js), or [the booking and cancellation rules](server/bookings.js).
+The screen shows availability and guides the user through each action. The server checks permissions and seat counts when a request arrives, and PostgreSQL stores the result. Start with [the shared interface](src/ui.jsx), [the event rules](server/events.ts), or [the booking and cancellation rules](server/bookings.ts).
 
 ## Run locally
 
@@ -40,6 +40,8 @@ npm.cmd run api
 ```
 
 In a second terminal, run `npm.cmd run dev` and open [http://localhost:5173](http://localhost:5173). The dev server proxies requests to the API at port 3001. Register in the browser to create a member account. Sign in with the credentials supplied to the seed command for administrator access. To add only an administrator, run `npm.cmd run seed -- --admin-only`. Stop the API before seeding the local file-based database so only one process opens the same data directory.
+
+Run `npm.cmd run typecheck` to validate the strict backend TypeScript configuration.
 
 ## REST API
 
@@ -75,13 +77,15 @@ Example event payload:
 }
 ```
 
-Prices are expressed in integer minor units (`priceCents` and `totalCents`), and the UI displays INR. Search price bounds accept rupees (e.g. `minPrice=500.50`). Search date bounds are inclusive. Date-only API bounds resolve to the beginning or end of the UTC day. The UI displays event and booking dates in the browser's timezone.
+Prices are expressed in integer minor units (`priceCents` and `totalCents`), and the UI displays INR. Search price bounds accept rupees (e.g. `minPrice=500.50`). Search date bounds are inclusive and the UI sends ISO bounds for the user's local start and end of day. The UI displays event and booking dates in the browser's timezone.
 
 Event codes are case-insensitive and stay reserved after an event is removed. Removal preserves the event details referenced by booking history. Booking and cancellation each run within a database transaction, and row locks serialize competing writes. Booking totals use the ticket price at purchase time.
 
 ## Verify and build
 
 ```powershell
+npm.cmd run typecheck
+npm.cmd test
 npm.cmd run test:coverage
 npx.cmd playwright install chromium
 npm.cmd run test:ui
@@ -118,4 +122,10 @@ After deployment, confirm `/api/health` returns `{"status":"ok"}` and exercise t
 
 OpenAI Codex was the AI tool used for this implementation. It extracted the requirements, drafted the initial failing acceptance suite, implemented the Express services and React interface, and ran API and browser verification. It also generated the initial documentation, captured screenshots using Playwright, and created Git milestones with AI co-author trailers. Implementation and verification work described here was performed by Codex.
 
+Claude was used for planning, code review and diagnosing bugs. GitHub Copilot made these fixes in the repository, including the npm configuration, local-time date bounds, reliable browser status assertion, seat-count protection and TypeScript backend conversion.
+
 The test-first workflow made it possible to check concrete business rules before the feature code existed. HTTP assertions caught integration issues that a review of isolated functions would have missed, and exercising both user roles in Chromium validated that the browser and API agreed about changes to seats and bookings. The assistant's output still required verification through executable tests, screenshot review and deployment checks. See [prompts](prompts/) for the chat-history deliverable status.
+
+## My reflection
+
+TODO: written by Saikumar
