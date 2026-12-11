@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Search, SlidersHorizontal, Ticket } from 'lucide-react';
 import { api } from './api';
 import { categories, Empty, EventDetails, EventImage, Hero, Modal, money, Notice, useMutation } from './ui';
+import { dayBound } from './dates';
 
 const initialFilters = { name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' };
 const filterFields = [
@@ -107,7 +108,11 @@ export function Events({ token, now }) {
   const [revision, refresh] = useState(0);
   const [selected, setSelected] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
-  const query = new URLSearchParams(Object.entries(filters).map(([key, value]) => [key, value.trim()]).filter(([, value]) => value));
+  const queryValues = Object.entries(filters).map(([key, value]) => [
+    key,
+    (key === 'from' || key === 'to') ? dayBound(value.trim(), key === 'to') : value.trim(),
+  ]);
+  const query = new URLSearchParams(queryValues.filter(([, value]) => value));
   const path = query.size ? '/events/search?' + query : '/events';
   const { items, error, loading } = useList(path, token, revision);
   return <>
