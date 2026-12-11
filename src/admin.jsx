@@ -27,6 +27,7 @@ function EventForm({ event, onClose, token, onSuccess }) {
     }
     if (!event || options.startsAt !== initial.startsAt) body.startsAt = new Date(options.startsAt).toISOString();
     if (!event || options.price !== initial.price) body.priceCents = Math.round(Number(options.price) * 100);
+    if (!event) body.seats = Number(options.seats);
     if (event && !Object.keys(body).length) return Promise.resolve(event);
     return api(event ? '/events/' + event.id : '/events', { token, method: event ? 'PUT' : 'POST', body });
   }, onSuccess);

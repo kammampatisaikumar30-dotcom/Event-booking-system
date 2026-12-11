@@ -14,7 +14,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'node test-ui/start-api.js',
+      command: 'tsx test-ui/start-api.ts',
       url: 'http://127.0.0.1:4191/api/health',
       env: { ...common, PORT: '4191' },
       timeout: 30000,

@@ -1,82 +1,129 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { createApp } from '../server/app.js';
-import { openDatabase } from '../server/database.js';
-import { createAuth } from '../server/auth.js';
+import { createApp } from '../server/app.ts';
+import { openDatabase } from '../server/database.ts';
+import { createAuth } from '../server/auth.ts';
+import type { Database } from '../server/types.ts';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 
-let database, server, origin, member, other, admin;
+interface ApiBody {
+  id: string;
+  name: string;
+  code: string;
+  status: string;
+  token: string;
+  error: string;
+  role: string;
+  email: string;
+  seats: number;
+  tickets: number;
+  totalCents: number;
+  bookedAt: string;
+  user?: ApiBody;
+  event?: ApiBody;
+  deleted?: boolean;
+  length: number;
+  map: (callback: (item: ApiBody, index: number) => unknown) => unknown[];
+  find: (callback: (item: ApiBody, index: number) => boolean) => ApiBody | undefined;
+  every: (callback: (item: ApiBody, index: number) => boolean) => boolean;
+}
+
+let database: Database | undefined;
+let server: Server | undefined;
+let origin = '';
+let member = '';
+let other = '';
+let admin = '';
 const secret = 'test-secret-used-only-by-the-suite-1234567890';
 const tomorrow = new Date(Date.now() + 86400000).toISOString();
 
-async function request(path, { method = 'GET', token, body } = {}) {
+interface RequestOptions {
+  method?: string;
+  token?: string;
+  body?: unknown;
+}
+
+async function request(path: string, { method = 'GET', token, body }: RequestOptions = {}): Promise<{ status: number; body: ApiBody }> {
+  const payload = body === undefined ? undefined : JSON.stringify(body);
   const response = await fetch(origin + '/api' + path, {
     method,
     headers: {
       ...(token && { Authorization: 'Bearer ' + token }),
-      ...(body && { 'Content-Type': 'application/json' }),
+      ...(payload !== undefined && { 'Content-Type': 'application/json' }),
     },
-    body: body && JSON.stringify(body),
+    body: payload,
   });
-  return { status: response.status, body: await response.json() };
+  return { status: response.status, body: await response.json() as ApiBody };
 }
 
-async function register(email) {
+async function register(email: string) {
   return request('/auth/register', {
     method: 'POST', body: { name: 'Test Member', email, password: 'some test password', role: 'admin' },
   });
 }
 
-function draft(code, changes = {}) {
+function draft(code: string, changes: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     code, name: 'Moonlight Jazz', venue: 'Blue Room', category: 'Concert',
     startsAt: tomorrow, priceCents: 1999, seats: 3, ...changes,
   };
 }
 
-function editDraft(code, changes = {}) {
+function editDraft(code: string, changes: Record<string, unknown> = {}): Record<string, unknown> {
   const { seats, ...body } = draft(code, changes);
   return body;
 }
 
-function add(event, token = admin) {
+function add(event: Record<string, unknown>, token = admin) {
   return request('/events', { method: 'POST', token, body: event });
 }
 
-function book(id, tickets, token = member) {
+function book(id: string, tickets: unknown, token = member) {
   return request('/events/' + id + '/book', { method: 'POST', token, body: { tickets } });
 }
 
-function cancel(id, token = member) {
+function cancel(id: string, token = member) {
   return request('/bookings/' + id + '/cancel', { method: 'POST', token });
 }
 
-async function seats(id) {
-  const { rows } = await database.query('SELECT seats FROM events WHERE id = $1', [id]);
+async function seats(id: string): Promise<number> {
+  if (!database) throw new Error('Test database is not initialized.');
+  const { rows } = await database.query<{ seats: number }>('SELECT seats FROM events WHERE id = $1', [id]);
   return rows[0].seats;
 }
 
 before(async () => {
   database = await openDatabase({ localPath: 'memory://' });
+  if (!database) throw new Error('Test database is not initialized.');
   const auth = createAuth(secret);
   const account = await auth.createUser(database, {
     name: 'Admin', email: 'admin@example.test', password: 'an admin password',
   }, 'admin');
   admin = auth.issue(account);
   server = createApp(database, auth).listen(0, '127.0.0.1');
-  await new Promise(resolve => server.once('listening', resolve));
-  origin = 'http://127.0.0.1:' + server.address().port;
+  if (!server) throw new Error('Test server is not initialized.');
+  const testServer = server;
+  await new Promise(resolve => testServer.once('listening', resolve));
+  const address = testServer.address();
+  if (!address || typeof address === 'string') throw new Error('Test server did not bind a TCP port.');
+  origin = 'http://127.0.0.1:' + address.port;
   member = (await register('member@example.test')).body.token;
   other = (await register('other@example.test')).body.token;
 });
 
 after(async () => {
-  if (server) await new Promise(resolve => server.close(resolve));
+  if (server) {
+    const testServer = server;
+    await new Promise(resolve => testServer.close(resolve));
+  }
   await database?.close();
 });
 
 test('registration always grants member access, rejects duplicate email, and supports login', async () => {
   const result = await register('NEW@example.test');
   assert.equal(result.status, 201);
+  assert.ok(result.body.user);
   assert.equal(result.body.user.role, 'member');
   assert.equal(result.body.user.email, 'new@example.test');
   assert.equal((await register('new@example.test')).status, 409);
@@ -104,7 +151,8 @@ test('PUT rejects seats and leaves availability unchanged', async () => {
   assert.equal(rejected.status, 400);
   assert.match(rejected.body.error, /add-seats/i);
   assert.equal(await seats(event.id), 1);
-  const { rows: [unchanged] } = await database.query(
+  if (!database) throw new Error('Test database is not initialized.');
+  const { rows: [unchanged] } = await database.query<{ name: string; seats: number }>(
     'SELECT name, seats FROM events WHERE id = $1', [event.id],
   );
   assert.equal(unchanged.name, 'Moonlight Jazz');
@@ -175,15 +223,17 @@ test('concurrent bookings cannot oversell and the stored total survives a price 
   const attempts = await Promise.all([book(event.id, 2), book(event.id, 2, other)]);
   assert.deepEqual(attempts.map(item => item.status).sort(), [201, 409]);
   assert.equal(await seats(event.id), 1);
-  const booking = attempts.find(item => item.status === 201).body;
+  const winningAttempt = attempts.find(item => item.status === 201);
+  assert.ok(winningAttempt);
+  const booking = winningAttempt.body;
   assert.equal(booking.totalCents, 3998);
   assert.equal(booking.status, 'confirmed');
-  assert.equal(booking.event.id, event.id);
+  assert.equal(booking.event?.id, event.id);
   assert.ok(Number.isFinite(Date.parse(booking.bookedAt)));
   await request('/events/' + event.id, { method: 'PUT', token: admin, body: { priceCents: 3000 } });
   const winner = attempts[0].status === 201 ? member : other;
   const mine = await request('/bookings/me', { token: winner });
-  assert.equal(mine.body.find(item => item.id === booking.id).totalCents, 3998);
+  assert.equal(mine.body.find(item => item.id === booking.id)?.totalCents, 3998);
 });
 
 test('only the owner can cancel and concurrent cancellations restore tickets once', async () => {
@@ -195,7 +245,7 @@ test('only the owner can cancel and concurrent cancellations restore tickets onc
   assert.deepEqual(cancellations.map(item => item.status).sort(), [200, 409]);
   assert.equal(await seats(event.id), 3);
   const mine = await request('/bookings/me', { token: member });
-  assert.equal(mine.body.find(item => item.id === booking.id).status, 'cancelled');
+  assert.equal(mine.body.find(item => item.id === booking.id)?.status, 'cancelled');
   const theirs = await request('/bookings/me', { token: other });
   assert.ok(theirs.body.every(item => item.id !== booking.id));
 });
@@ -207,7 +257,7 @@ test('booking history survives event removal and cancellation closes when the ev
   await request(path, { method: 'DELETE', token: admin });
   assert.equal((await book(event.id, 1)).status, 404);
   let mine = await request('/bookings/me', { token: member });
-  assert.equal(mine.body.find(item => item.id === booking.id).event.deleted, true);
+  assert.equal(mine.body.find(item => item.id === booking.id)?.event?.deleted, true);
   assert.equal((await cancel(booking.id)).status, 200);
   const started = (await add(draft('STARTED'))).body;
   const late = (await book(started.id, 1)).body;

@@ -3,10 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { createAuth } from '../server/auth.js';
-import { book, myBookings } from '../server/bookings.js';
-import { openDatabase } from '../server/database.js';
-import { createEvent } from '../server/events.js';
+import { createAuth } from '../server/auth.ts';
+import { book, myBookings } from '../server/bookings.ts';
+import { openDatabase } from '../server/database.ts';
+import { createEvent } from '../server/events.ts';
 
 test('a user, event and booking persist after the local database closes and reopens', async () => {
   const localPath = await mkdtemp(join(tmpdir(), 'afterhours-pg-'));

@@ -1,11 +1,18 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { adminOnly } from './auth.js';
-import { addSeats, createEvent, listEvents, manageEvents, removeEvent, updateEvent } from './events.js';
-import { book, cancel, myBookings } from './bookings.js';
-import { HttpError, resourceId } from './validation.js';
+import { adminOnly } from './auth.ts';
+import { addSeats, createEvent, listEvents, manageEvents, removeEvent, updateEvent } from './events.ts';
+import { book, cancel, myBookings } from './bookings.ts';
+import { HttpError, resourceId } from './validation.ts';
+import type { NextFunction, Request, Response } from 'express';
+import type { Database } from './types.ts';
+import type { EventFilters } from './events.ts';
 
-export function createApp(db, auth, { trustProxy = false } = {}) {
+export function createApp(
+  db: Database,
+  auth: ReturnType<typeof import('./auth.ts').createAuth>,
+  { trustProxy = false }: { trustProxy?: boolean } = {},
+) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', trustProxy);
@@ -36,7 +43,7 @@ export function createApp(db, auth, { trustProxy = false } = {}) {
   app.use(['/api/events', '/api/bookings'], auth.authenticate);
   app.get('/api/events', async (_req, res) => res.json(await listEvents(db)));
   app.get('/api/events/manage', adminOnly, async (_req, res) => res.json(await manageEvents(db)));
-  app.get('/api/events/search', async (req, res) => res.json(await listEvents(db, req.query)));
+  app.get('/api/events/search', async (req, res) => res.json(await listEvents(db, req.query as unknown as EventFilters)));
   app.post('/api/events', adminOnly, async (req, res) => res.status(201).json(await createEvent(db, req.body)));
   app.put('/api/events/:id', adminOnly, async (req, res) => res.json(await updateEvent(db, resourceId(req.params.id), req.body)));
   app.delete('/api/events/:id', adminOnly, async (req, res) => res.json(await removeEvent(db, resourceId(req.params.id))));
@@ -45,11 +52,15 @@ export function createApp(db, auth, { trustProxy = false } = {}) {
   app.get('/api/bookings/me', async (req, res) => res.json(await myBookings(db, req.user.id)));
   app.post('/api/bookings/:id/cancel', async (req, res) => res.json(await cancel(db, resourceId(req.params.id), req.user.id)));
   app.use((_req, res) => res.status(404).json({ error: 'Endpoint not found.' }));
-  app.use((error, _req, res, _next) => {
+  app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof HttpError) return res.status(error.status).json({ error: error.message });
-    if (error.type === 'entity.parse.failed') return res.status(400).json({ error: 'The request contains invalid JSON.' });
-    if (error.type === 'entity.too.large') return res.status(413).json({ error: 'The request body is too large.' });
-    console.error('Booking API request failed: ' + error.message);
+    if (typeof error === 'object' && error !== null && 'type' in error && error.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'The request contains invalid JSON.' });
+    }
+    if (typeof error === 'object' && error !== null && 'type' in error && error.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'The request body is too large.' });
+    }
+    console.error('Booking API request failed: ' + (error instanceof Error ? error.message : String(error)));
     return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   });
   return app;

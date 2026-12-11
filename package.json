@@ -9,11 +9,12 @@
   },
   "scripts": {
     "dev": "vite",
-    "api": "node --env-file-if-exists=.env server/index.js",
+    "api": "tsx --env-file-if-exists=.env server/index.ts",
     "build": "vite build",
-    "test": "node --test test/*.test.js",
-    "test:coverage": "node --test --experimental-test-coverage test/*.test.js",
-    "seed": "node --env-file-if-exists=.env server/seed.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts test/*.test.js",
+    "test:coverage": "tsx --test --experimental-test-coverage test/*.test.ts test/*.test.js",
+    "seed": "tsx --env-file-if-exists=.env server/seed.ts",
     "test:ui": "playwright test"
   },
   "dependencies": {
@@ -34,8 +35,14 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }
 }

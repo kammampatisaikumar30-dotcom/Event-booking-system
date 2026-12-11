@@ -1,4 +1,6 @@
-import { createEvent } from './events.js';
+import { createEvent } from './events.ts';
+import { HttpError } from './validation.ts';
+import type { Database } from './types.ts';
 
 const examples = [
   ['NIGHTSHIFT', 'Night Shift Live', 'The Foundry, Bengaluru', 'Concert', 320000, 84],
@@ -9,7 +11,7 @@ const examples = [
   ['MAKERS', 'The Makers Assembly', 'Bangalore Creative Circus', 'Conference', 145000, 60],
 ];
 
-export async function seedEvents(db) {
+export async function seedEvents(db: Database): Promise<void> {
   const start = new Date();
   start.setUTCHours(13, 30, 0, 0);
   for (const [index, [code, name, venue, category, priceCents, seats]] of examples.entries()) {
@@ -17,7 +19,7 @@ export async function seedEvents(db) {
     try {
       await createEvent(db, { code, name, venue, category, startsAt, priceCents, seats });
     } catch (error) {
-      if (error.status !== 409) throw error;
+      if (!(error instanceof HttpError) || error.status !== 409) throw error;
     }
   }
 }

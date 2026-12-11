@@ -1,8 +1,8 @@
-import { createApp } from './app.js';
-import { createAuth } from './auth.js';
-import { openDatabase } from './database.js';
+import { createApp } from './app.ts';
+import { createAuth } from './auth.ts';
+import { openDatabase } from './database.ts';
 
-const auth = createAuth(process.env.JWT_SECRET);
+const auth = createAuth(process.env.JWT_SECRET || '');
 const database = await openDatabase();
 const port = Number(process.env.PORT || 3001);
 const server = createApp(database, auth).listen(port, '127.0.0.1', () => {
