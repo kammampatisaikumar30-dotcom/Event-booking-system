@@ -127,8 +127,9 @@ export interface EventFilters {
   maxPrice?: unknown;
 }
 
-export async function listEvents(db: Database, filters: EventFilters = {}): Promise<EventView[]> {
-  const constraints = ['deleted_at IS NULL', 'starts_at > clock_timestamp()'];
+async function queryEvents(db: Database, filters: EventFilters, upcomingOnly: boolean): Promise<EventView[]> {
+  const constraints = ['deleted_at IS NULL'];
+  if (upcomingOnly) constraints.push('starts_at > clock_timestamp()');
   const params: unknown[] = [];
   function add(value: unknown, clause: (marker: string) => string) {
     params.push(value);
@@ -156,7 +157,10 @@ export async function listEvents(db: Database, filters: EventFilters = {}): Prom
   return result.rows.map(eventView);
 }
 
-export async function manageEvents(db: Database): Promise<EventView[]> {
-  const result = await db.query<EventRecord>('SELECT * FROM events WHERE deleted_at IS NULL ORDER BY starts_at, code');
-  return result.rows.map(eventView);
+export async function listEvents(db: Database, filters: EventFilters = {}): Promise<EventView[]> {
+  return queryEvents(db, filters, true);
+}
+
+export async function manageEvents(db: Database, filters: EventFilters = {}): Promise<EventView[]> {
+  return queryEvents(db, filters, false);
 }

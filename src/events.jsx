@@ -4,11 +4,19 @@ import { api } from './api';
 import { categories, Empty, EventDetails, EventImage, Hero, Modal, money, Notice, useMutation } from './ui';
 import { dayBound } from './dates';
 
-const initialFilters = { name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' };
+export const initialFilters = { name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' };
 const filterFields = [
   ['venue', 'Venue', 'text'], ['from', 'From date', 'date'], ['to', 'To date', 'date'],
   ['minPrice', 'Min price (₹)', 'number'], ['maxPrice', 'Max price (₹)', 'number'],
 ];
+
+export function filterQuery(filters) {
+  const values = Object.entries(filters).map(([key, value]) => [
+    key,
+    (key === 'from' || key === 'to') ? dayBound(value.trim(), key === 'to') : value.trim(),
+  ]);
+  return new URLSearchParams(values.filter(([, value]) => value));
+}
 
 export function useList(path, token, revision) {
   const [state, setState] = useState({ loading: true, items: [], error: '' });
@@ -24,7 +32,7 @@ export function useList(path, token, revision) {
   return state;
 }
 
-function FilterBar({ selected, onApply }) {
+export function FilterBar({ selected, onApply }) {
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState(selected);
   const choiceList = [...new Set([...categories, selected.category].filter(Boolean))];
@@ -108,11 +116,7 @@ export function Events({ token, now }) {
   const [revision, refresh] = useState(0);
   const [selected, setSelected] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
-  const queryValues = Object.entries(filters).map(([key, value]) => [
-    key,
-    (key === 'from' || key === 'to') ? dayBound(value.trim(), key === 'to') : value.trim(),
-  ]);
-  const query = new URLSearchParams(queryValues.filter(([, value]) => value));
+  const query = filterQuery(filters);
   const path = query.size ? '/events/search?' + query : '/events';
   const { items, error, loading } = useList(path, token, revision);
   return <>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { api } from './api';
-import { useList } from './events';
+import { FilterBar, filterQuery, initialFilters, useList } from './events';
 import { categories, dateLabel, Empty, Modal, money, Notice, useMutation } from './ui';
 
 function localTime(value) {
@@ -74,7 +74,11 @@ export function Admin({ token, now }) {
   const [revision, refresh] = useState(0);
   const [dialog, setDialog] = useState(null);
   const [message, setMessage] = useState('');
-  const { items, error, loading } = useList('/events/manage', token, revision);
+  const [filters, setFilters] = useState(initialFilters);
+  const query = filterQuery(filters);
+  const path = '/events/manage' + (query.size ? '?' + query : '');
+  const { items, error, loading } = useList(path, token, revision);
+  const hasFilters = Object.values(filters).some(Boolean);
   function done(result) {
     const name = result.name || dialog.event.name;
     const text = { create: 'Created ', edit: 'Updated ', seats: 'Added seats to ', delete: 'Deleted ' };
@@ -88,11 +92,14 @@ export function Admin({ token, now }) {
     <div className="page-heading action-heading"><div><h1>Manage events</h1><p>Create events, edit details and manage ticket availability.</p></div>
       <button type="button" className="button primary" onClick={() => setDialog({ action: 'create' })}><Plus size={18} /> Add event</button>
     </div>
+    <FilterBar selected={filters} onApply={setFilters} />
     <Notice>{message}</Notice>
     <Notice error={error} />
     {error && <button type="button" className="button secondary" onClick={() => refresh(value => value + 1)}>Retry</button>}
     {loading && <p className="muted" role="status">Loading events…</p>}
-    {!loading && !error && !items.length && <Empty title="No events yet">Use Add event to publish your first event.</Empty>}
+    {!loading && !error && !items.length && <Empty title={hasFilters ? 'No events found' : 'No events yet'}>
+      {hasFilters ? 'Try a different search or clear your filters.' : 'Use Add event to publish your first event.'}
+    </Empty>}
     <div className="admin-list">
       {items.map(event => <article className="admin-row" key={event.id}>
         <div><h2>{event.name}</h2><p className="muted detail">{event.code} · {event.category} · {dateLabel(event.startsAt)}</p></div>

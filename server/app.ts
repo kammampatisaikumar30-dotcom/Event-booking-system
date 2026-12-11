@@ -42,7 +42,8 @@ export function createApp(
 
   app.use(['/api/events', '/api/bookings'], auth.authenticate);
   app.get('/api/events', async (_req, res) => res.json(await listEvents(db)));
-  app.get('/api/events/manage', adminOnly, async (_req, res) => res.json(await manageEvents(db)));
+  app.get('/api/events/manage', adminOnly, async (req, res) =>
+    res.json(await manageEvents(db, req.query as unknown as EventFilters)));
   app.get('/api/events/search', async (req, res) => res.json(await listEvents(db, req.query as unknown as EventFilters)));
   app.post('/api/events', adminOnly, async (req, res) => res.status(201).json(await createEvent(db, req.body)));
   app.put('/api/events/:id', adminOnly, async (req, res) => res.json(await updateEvent(db, resourceId(req.params.id), req.body)));

@@ -190,6 +190,38 @@ test('admins create, update, increase availability and remove events; codes are 
   assert.equal((await add(draft('BETA'))).status, 409);
 });
 
+test('admins cannot create events with invalid fields', async () => {
+  const invalidEvents = [
+    { name: '' },
+    { startsAt: 'not-a-date' },
+    { priceCents: -1 },
+    { priceCents: 1.5 },
+    { seats: -1 },
+    { seats: 1.5 },
+  ];
+  for (const [index, changes] of invalidEvents.entries()) {
+    assert.equal((await add(draft('INVALID-' + index, changes))).status, 400);
+  }
+});
+
+test('admins can search and filter managed events including past events', async () => {
+  const past = await add(draft('ADMIN-PAST', {
+    name: 'Archive Concert', venue: 'Old Hall', startsAt: '2000-01-15T12:00:00Z',
+  }));
+  await add(draft('ADMIN-FUTURE', { name: 'Archive Concert', venue: 'New Hall' }));
+  await add(draft('ADMIN-OTHER', { name: 'Different Event', venue: 'Old Hall' }));
+
+  const query = new URLSearchParams({
+    name: 'archive', venue: 'old', category: 'concert',
+    from: '1999-01-01', to: '2001-01-01', minPrice: '19.99', maxPrice: '19.99',
+  });
+  const result = await request('/events/manage?' + query, { token: admin });
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.map(event => event.code), ['ADMIN-PAST']);
+  assert.ok(past.body.id);
+  assert.equal((await request('/events/manage?name=archive', { token: member })).status, 403);
+});
+
 test('search combines case-insensitive name, venue and category with inclusive date and price bounds', async () => {
   await add(draft('SEARCH-THIS', { name: 'Rare Quartet' }));
   await add(draft('SEARCH-OTHER', { name: 'Rare Quartet', venue: 'Red Room' }));

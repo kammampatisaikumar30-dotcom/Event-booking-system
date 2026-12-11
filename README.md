@@ -120,16 +120,28 @@ After deployment, confirm `/api/health` returns `{"status":"ok"}` and exercise t
 
 ## My AI Usage
 
-OpenAI Codex built the first version of this implementation. It extracted the requirements, drafted the initial failing acceptance suite, implemented the Express services and React interface, and ran API and browser verification. It also generated the initial documentation and captured screenshots using Playwright.
+This project used AI assistance. The Git history provides commit messages and co-author trailers, but does not establish who wrote every line or performed every review and test.
 
-Claude was used for planning, code review and diagnosing bugs. GitHub Copilot made these fixes in the repository, including the npm configuration, local-time date bounds, reliable browser status assertion, seat-count protection and TypeScript backend conversion.
+### Initial implementation
 
-I built the first version with OpenAI Codex on a friend's laptop, so the first seven commits carry his Git email.
+I used OpenAI Codex for the first version on a friend's laptop. The first seven commits use the configured Git author and committer identity `Saikumar` and each includes a `Co-authored-by` trailer naming OpenAI Codex. These identity fields reflect the configured Git metadata; they do not identify who physically wrote each line. The commit messages attribute the initial acceptance tests, API, React app, deployment work, production checks, branding, and repository-link update to Codex-assisted work.
 
-In the 11 December fix commits, GitHub Copilot wrote both the 'what you did' and 'what I did' lines.
+### Later work in the main Git history
 
-See [prompts](prompts/) for the chat-history deliverable status.
+The subsequent 11 main-history commits dated December 11, 2026 use `Kammampati Saikumar` as author and committer. Each includes a `Co-authored-by` trailer naming GitHub Copilot. Their changes cover npm setup, local-time date filtering, a browser assertion, seat-count protection, the backend TypeScript conversion, booking-invariant comments, and setup, test-report, and AI-history documentation.
+
+Five of those commits also include a `Co-authored-by` trailer naming Claude: the local-time date test and fix, browser status assertion, and seat-count regression test and fix. Their messages say the date and seat issues came from Claude review. This repository's earlier AI usage notes also record Claude for planning, code review, and diagnosing bugs. The GitHub commit API associates the later commits with the `kammampatisaikumar30-dotcom` account; the AI names above are co-author trailers, not the commit's author or committer fields.
+
+### Evidence limits and personal contribution
+
+Co-author trailers and commit messages document attribution and claimed work; they do not prove who composed particular commit-message lines or implementation lines. The test report records test and production-check results, but does not independently identify who ran each check. The `prompts/` folder contains no conversation exports, so prompts and the exact division of work cannot be independently checked.
+
+I independently defined the project requirements, made technical decisions, and guided the overall development process. I reviewed the generated code, identified issues, debugged problems, and verified functionality by running API tests, browser tests, type checks, and production builds. I also assisted with implementation and fixes when needed.
+
+I used AI tools as development assistants, but I remained involved in evaluating the output, deciding what changes were needed, and checking whether the implementation met the project requirements.
+
+See [the available AI-history records](prompts/) for the commit-based summary and export status.
 
 ## My reflection
 
-TODO: written by Saikumar
+Defining the requirements and making technical decisions gave the project direction. I used AI tools to assist development while staying involved in reviewing generated code, identifying issues, guiding fixes, and checking the results against the requirements with API tests, browser tests, type checks, and production builds. This kept the decisions about the project and acceptance of its results with me.

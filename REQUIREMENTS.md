@@ -23,6 +23,7 @@
 - [x] Let members choose a ticket count and prevent booking when sold out or already started.
 - [x] Show booking history and offer cancellation for eligible bookings.
 - [x] Provide admin screens for creation, updates, removal and increasing seat availability.
+- [x] Let administrators search and filter managed events, including past events.
 - [x] Use a consistent responsive design. Verify desktop and mobile views in Chromium.
 
 ## Assessment deliverables
