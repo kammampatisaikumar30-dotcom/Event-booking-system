@@ -120,11 +120,11 @@ After deployment, confirm `/api/health` returns `{"status":"ok"}` and exercise t
 
 ## My AI Usage
 
-OpenAI Codex was the AI tool used for this implementation. It extracted the requirements, drafted the initial failing acceptance suite, implemented the Express services and React interface, and ran API and browser verification. It also generated the initial documentation, captured screenshots using Playwright, and created Git milestones with AI co-author trailers. Implementation and verification work described here was performed by Codex.
+OpenAI Codex built the first version of this implementation. It extracted the requirements, drafted the initial failing acceptance suite, implemented the Express services and React interface, and ran API and browser verification. It also generated the initial documentation and captured screenshots using Playwright.
 
 Claude was used for planning, code review and diagnosing bugs. GitHub Copilot made these fixes in the repository, including the npm configuration, local-time date bounds, reliable browser status assertion, seat-count protection and TypeScript backend conversion.
 
-The test-first workflow made it possible to check concrete business rules before the feature code existed. HTTP assertions caught integration issues that a review of isolated functions would have missed, and exercising both user roles in Chromium validated that the browser and API agreed about changes to seats and bookings. The assistant's output still required verification through executable tests, screenshot review and deployment checks. See [prompts](prompts/) for the chat-history deliverable status.
+In the December 11 fix commits, GitHub Copilot wrote both the “what you did” and “what I did” lines in the commit bodies. See [prompts](prompts/) for the chat-history deliverable status.
 
 ## My reflection
 

@@ -26,7 +26,7 @@ The browser tests exercise real HTTP requests against a seeded disk-backed datab
 
 ## Production verification
 
-Verified on December 11, 2026 against the [Netlify production site](https://afterhours-event-booking.netlify.app) and its hosted Netlify Database instance running PostgreSQL 18.7. The production migration created the users, events and bookings tables. An authenticated request to `/api/health` returned HTTP 200.
+These production checks were completed before the backend TypeScript conversion. Verified on December 11, 2026 against the [Netlify production site](https://afterhours-event-booking.netlify.app) and its hosted Netlify Database instance running PostgreSQL 18.7. The production migration created the users, events and bookings tables. An authenticated request to `/api/health` returned HTTP 200.
 
 | Role | Live browser checks | Result |
 | --- | --- | --- |

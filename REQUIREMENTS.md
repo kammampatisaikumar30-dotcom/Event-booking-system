@@ -31,7 +31,7 @@
 - [x] Include AI co-author trailers and the mandatory My AI Usage section in the README.
 - [x] Document local setup, the API and deployment configuration.
 - [x] Include screenshots and a test report.
-- [x] Create the private GitHub repository and push the test and API milestones.
+- [x] Create the GitHub repository and push the test and API milestones.
 - [ ] Include a complete shareable AI chat export in `prompts/`.
 - [x] Publish the [Netlify production site](https://afterhours-event-booking.netlify.app) and verify the hosted PostgreSQL connection.
 - [x] Verify in an incognito window that reviewers can open the production site without a Netlify account and that member and admin routes require app sign-in.
