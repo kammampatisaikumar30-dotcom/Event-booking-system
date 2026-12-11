@@ -41,7 +41,7 @@ test('member registration, search, booking, sold-out state, cancellation, and mo
   await page.getByLabel('Number of tickets').fill('26');
   await expect(page.getByRole('dialog')).toContainText('₹32,500');
   await page.getByRole('button', { name: 'Confirm booking' }).click();
-  await expect(page.getByRole('status')).toContainText('Booking confirmed.');
+  await expect(page.getByRole('status').filter({ hasText: 'Booking confirmed.' })).toBeVisible();
   await expect(event.getByRole('button', { name: 'Book' })).toBeDisabled();
 
   await page.getByRole('link', { name: 'View your bookings' }).click();
