@@ -87,6 +87,25 @@ test('registration always grants member access, rejects duplicate email, and sup
   assert.equal(login.status, 401);
 });
 
+test('PUT rejects seats and leaves availability unchanged', async () => {
+  const event = (await add(draft('SEAT-CORRUPTION', { seats: 3 }))).body;
+  const booking = await book(event.id, 2);
+  assert.equal(booking.status, 201);
+  assert.equal(await seats(event.id), 1);
+
+  const rejected = await request('/events/' + event.id, {
+    method: 'PUT', token: admin, body: { name: 'Changed name', seats: 3 },
+  });
+  assert.equal(rejected.status, 400);
+  assert.match(rejected.body.error, /add-seats/i);
+  assert.equal(await seats(event.id), 1);
+  const unchanged = await request('/events/' + event.id, { token: member });
+  assert.equal(unchanged.body.find(item => item.id === event.id)?.name, 'Moonlight Jazz');
+
+  assert.equal((await cancel(booking.body.id)).status, 200);
+  assert.equal(await seats(event.id), 3);
+});
+
 test('events, searches and bookings require authentication; event writes are admin-only', async () => {
   for (const path of ['/events', '/events/search', '/bookings/me']) {
     assert.equal((await request(path)).status, 401);
