@@ -79,6 +79,7 @@ export async function updateEvent(db: Database, id: string, input: unknown): Pro
 }
 
 export async function removeEvent(db: Database, id: string): Promise<{ id: string }> {
+  // Soft deletion keeps historical bookings resolvable while removing the event from future catalogue searches.
   const { rows: [event] } = await db.query<{ id: string }>(
     'UPDATE events SET deleted_at = clock_timestamp() WHERE id = $1 AND deleted_at IS NULL RETURNING id', [id],
   );

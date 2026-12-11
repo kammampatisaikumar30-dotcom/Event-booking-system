@@ -57,6 +57,7 @@ export function createAuth(secret: string) {
     const email = emailAddress(values.email);
     const supplied = password(values.password, 1);
     const { rows: [account] } = await db.query<UserRecord>('SELECT * FROM users WHERE email = $1', [email]);
+    // Use the same password derivation for unknown emails so response timing does not reveal whether an account exists.
     const [salt, stored] = (account?.password_hash || dummySalt + ':' + dummyKey).split(':');
     const key = await derive(supplied, salt, 64);
     if (!timingSafeEqual(key, Buffer.from(stored, 'hex')) || !account) {

@@ -28,6 +28,7 @@ async function ensureBeforeStart(tx: Database, event: EventRecord, message: stri
 
 export async function book(db: Database, eventId: string, userId: string, input: unknown): Promise<BookingView> {
   const tickets = integer(object(input).tickets, 'Tickets', 1, limit);
+  // A row lock makes availability and the booking commit an all-or-nothing decision under concurrent requests.
   return db.transaction(async tx => {
     const event = await lockEvent(tx, eventId);
     await ensureBeforeStart(tx, event, 'This event has already started.');
@@ -35,6 +36,7 @@ export async function book(db: Database, eventId: string, userId: string, input:
     const { rows: [updated] } = await tx.query<EventRecord>('UPDATE events SET seats = seats - $2 WHERE id = $1 RETURNING *', [eventId, tickets]);
     const { rows: [booking] } = await tx.query<BookingRecord>(
       'INSERT INTO bookings (id, user_id, event_id, tickets, total_cents) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      // Preserve the price at purchase because later event edits must not change booking totals.
       [randomUUID(), userId, eventId, tickets, event.price_cents * tickets],
     );
     return bookingView(booking, updated);
@@ -62,6 +64,7 @@ export async function myBookings(db: Database, userId: string): Promise<BookingV
 
 export async function cancel(db: Database, bookingId: string, userId: string): Promise<BookingView> {
   return db.transaction(async tx => {
+    // This lookup deliberately hides another member's booking as a 404 instead of revealing whether it exists.
     const { rows: [booking] } = await tx.query<BookingRecord>(
       'SELECT * FROM bookings WHERE id = $1 AND user_id = $2 FOR UPDATE', [bookingId, userId],
     );
@@ -69,6 +72,7 @@ export async function cancel(db: Database, bookingId: string, userId: string): P
     if (booking.status === 'cancelled') throw new HttpError(409, 'This booking is already cancelled.');
     const event = await lockEvent(tx, booking.event_id, true);
     await ensureBeforeStart(tx, event, 'Bookings can only be cancelled before the event starts.');
+    // Restore availability and mark the booking cancelled in the same transaction so neither operation can outlive the other.
     const { rows: [restored] } = await tx.query<EventRecord>('UPDATE events SET seats = seats + $2 WHERE id = $1 RETURNING *', [event.id, booking.tickets]);
     const { rows: [cancelled] } = await tx.query<BookingRecord>("UPDATE bookings SET status = 'cancelled' WHERE id = $1 RETURNING *", [bookingId]);
     return bookingView(cancelled, restored);
