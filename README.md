@@ -124,7 +124,11 @@ OpenAI Codex built the first version of this implementation. It extracted the re
 
 Claude was used for planning, code review and diagnosing bugs. GitHub Copilot made these fixes in the repository, including the npm configuration, local-time date bounds, reliable browser status assertion, seat-count protection and TypeScript backend conversion.
 
-In the December 11 fix commits, GitHub Copilot wrote both the “what you did” and “what I did” lines in the commit bodies. See [prompts](prompts/) for the chat-history deliverable status.
+I built the first version with OpenAI Codex on a friend's laptop, so the first seven commits carry his Git email.
+
+In the 11 December fix commits, GitHub Copilot wrote both the 'what you did' and 'what I did' lines.
+
+See [prompts](prompts/) for the chat-history deliverable status.
 
 ## My reflection
 

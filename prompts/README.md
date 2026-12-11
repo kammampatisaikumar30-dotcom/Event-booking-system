@@ -1,3 +1,11 @@
 # AI chat history
 
-The assessment calls for the original Codex conversation export or an approved share link. Add that artifact to this folder before assessment submission. The chat export is pending.
+## Files in this folder
+
+- `README.md` — folder status documentation, maintained with GitHub Copilot; it is not a chat history export.
+
+## Conversation history status
+
+- OpenAI Codex history: pending; no export file is present.
+- GitHub Copilot history: pending; no export file is present.
+- Claude share link: TO BE ADDED
